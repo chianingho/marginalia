@@ -11,6 +11,7 @@ import { hasSupabaseConfig, supabase } from '../lib/supabaseClient.js'
 import { useAuthSession } from '../lib/useAuthSession.js'
 import { isGuestMode } from '../lib/guestMode.js'
 import { useLocale } from '../i18n/i18n'
+import { formatCategory } from '../lib/categories.js'
 
 function chunk(list, size) {
   const out = []
@@ -129,7 +130,7 @@ function FilterGroup({ facet, label, rows, expanded, onToggleExpand, isActive, o
               className="action-sheet-suboption"
               onClick={() => onToggleValue(facet, row.slug, row.label, row.key)}
             >
-              {facet === 'status' ? t(`status.${row.key}`) : row.label}
+              {facet === 'status' ? t(`status.${row.key}`) : facet === 'category' ? formatCategory(row.key, t) : row.label}
               {isActive(facet, row.slug) && <span className="action-sheet-check">✓</span>}
             </button>
           ))}
@@ -300,7 +301,7 @@ export default function Bookshelf() {
                   className="filter-pill"
                   onClick={() => toggleFilter(f.facet, f.slug, f.label, f.key)}
                 >
-                  {f.facet === 'status' ? t(`status.${f.key}`) : f.label}
+                  {f.facet === 'status' ? t(`status.${f.key}`) : f.facet === 'category' ? formatCategory(f.key, t) : f.label}
                   <span aria-hidden="true">×</span>
                 </button>
               ))}

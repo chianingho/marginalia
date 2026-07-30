@@ -450,6 +450,24 @@ padding/margin/gap:數量龐大(index.css 全檔超過 150 處宣告 padding/mar
 
 **驗收缺口:** 本批未接入瀏覽器自動化工具,無法產出 iPhone Safari 實機截圖,已用 `npm run build` 確認編譯通過、程式碼審視確認掛載點與樣式對應規格;實機視覺驗收待人工補做。
 
+### Ruling 10 · category 存語意 key + 單一來源收斂  2026-07-30
+
+**裁決:** `books.category`(DB `text` 欄位)原本預設七類存中文字面值(`'小說'`/`'散文'`…),且 `AddBookModal.jsx`/`EditBookModal.jsx` 各自重複宣告一份選項常數。本批改預設七類存語意 key,選項清單收斂單一來源;不寫遷移函式(DB 無真實 category 資料、seed 無 category 欄位)。
+
+**單一來源模組:** 新建 `src/lib/categories.js`,匯出:
+- `CATEGORY_KEYS = ['fiction', 'essay', 'psychology', 'design', 'business', 'history', 'other']`(順序即下拉顯示順序)
+- `formatCategory(value, t)`:值命中 `CATEGORY_KEYS` → `t('category.'+value)`;否則(使用者自訂原字串)→ 原樣回傳。
+
+`AddBookModal.jsx`、`EditBookModal.jsx` 移除各自的 `CATEGORY_OPTIONS` 中文常數,改 import `CATEGORY_KEYS`,下拉 `option` 的 `value` 改成 key、顯示文字改 `t('category.'+key)`。`EditBookModal.jsx` 的 `isPresetCategory` 判斷改用 `CATEGORY_KEYS.includes(book.category)`(原本比對中文字串)。
+
+**顯示層接入點(統一呼叫 `formatCategory`):** `Bookshelf.jsx` 篩選面板子選項清單(`FilterGroup`)與已選篩選膠囊列,`category` facet 原本直印 `row.label`/`f.label` 原值,改為 `formatCategory(row.key, t)`/`formatCategory(f.key, t)`。`status` facet 原本已走 `t('status.'+key)`,不受影響。`src/lib/shelves.js` 的 `buildShelfRows` 本身不動(跟 `SHELF_DEFS`/status 同一套模式:分組邏輯回傳原始值,翻譯留給 render 層做),`Uncategorized` 硬寫死桶不在本批範圍。
+
+**自訂類別:** 使用者輸入的自訂字串(例:「攝影」)原樣存入 `category` 欄位,不轉 key、不強制英文,`formatCategory` 對非預設值原樣回傳即為此路徑的顯示邏輯。
+
+**strings.js 補值:** `category.*` 新增 `essay`(en "Essay" / zh "散文")。發現既有字典裡已有 `fiction`/`psychology`/`design`/`business`/`history`/`other` 六個 key(值與這次規格表相符,判斷是更早批次留下、當時未接線使用),以及一個從未被任何程式碼引用的孤兒 key `essays`(複數,非規格表要的 `essay`)——本批未刪除 `essays`,依範圍鐵則「其餘不動」保留,只新增規格要的 `essay`。
+
+**驗收缺口:** 本批未接入瀏覽器自動化工具,無法產出 iPhone Safari 實機截圖與實際存值截圖佐證;已用 `npm run build` 確認編譯通過、程式碼審視確認 value/顯示映射對應規格,實機驗收待人工補做。
+
 ### 治理里程碑
 
-顏色(Ruling 1/4)、圓角(Ruling 5)、間距(Ruling 6)、字級(Ruling 7)四個 token 系統,以及 i18n 執行時切換(主批 + Ruling 8 收尾)至此全數完成。狀態/類別的資料模型收斂留待 D7 批;tour 文案另開批處理。
+顏色(Ruling 1/4)、圓角(Ruling 5)、間距(Ruling 6)、字級(Ruling 7)四個 token 系統,以及 i18n 執行時切換(主批 + Ruling 8 收尾 + Ruling 9 語言鈕改版)、category 資料模型語意 key 化(Ruling 10)至此全數完成。tour 文案另開批處理。

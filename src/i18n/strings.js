@@ -49,6 +49,7 @@ export const strings = {
       none: 'None', custom: 'Custom…', customPlaceholder: 'Enter a category',
       fiction: 'Fiction', essays: 'Essays', psychology: 'Psychology', design: 'Design',
       business: 'Business', history: 'History', other: 'Other',
+      essay: 'Essay',
     },
     addBook: {
       title: 'Add a book', searchPlaceholder: 'Search by title or author',
@@ -133,6 +134,7 @@ export const strings = {
       none: '無', custom: '自訂…', customPlaceholder: '輸入類別',
       fiction: '小說', essays: '散文', psychology: '心理', design: '設計',
       business: '商業', history: '歷史', other: '其他',
+      essay: '散文',
     },
     addBook: {
       title: '新增書籍', searchPlaceholder: '輸入書名或作者',

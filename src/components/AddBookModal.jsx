@@ -3,11 +3,9 @@ import { searchBooks } from '../api/googleBooks.js'
 import { createBook } from '../api/books.js'
 import { useScrollLock } from '../lib/scrollLock.js'
 import { useLocale } from '../i18n/i18n'
+import { CATEGORY_KEYS } from '../lib/categories.js'
 
 const CUSTOM_CATEGORY_VALUE = '__custom__'
-
-// 這幾個選項值刻意維持中文：它們是使用者資料層（存進 category 欄位），不是介面文案
-const CATEGORY_OPTIONS = ['小說', '散文', '心理', '設計', '商業', '歷史', '其他']
 
 const initialState = {
   query: '',
@@ -192,9 +190,9 @@ export default function AddBookModal({ onClose, onCreated }) {
             {t('field.categoryOptional')}
             <select value={state.manualCategory} onChange={handleCategoryChange} style={{ fontSize: '16px' }}>
               <option value="">{t('category.none')}</option>
-              {CATEGORY_OPTIONS.map((option) => (
-                <option key={option} value={option}>
-                  {option}
+              {CATEGORY_KEYS.map((key) => (
+                <option key={key} value={key}>
+                  {t(`category.${key}`)}
                 </option>
               ))}
               <option value={CUSTOM_CATEGORY_VALUE}>{t('category.custom')}</option>
