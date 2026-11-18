@@ -28,4 +28,7 @@
 ## 待辦（記錄於 2026-11-18，尚未執行）
 
 - [ ] `release/pages-sync` 與 `pages/main` 尚未整合（含 `e6c060f`），整合需另行授權。
+- [ ] **（中）** 線上版落後 `924521d`、`e6c060f`，需整合分支後部署。
+- [ ] **（中）** 確認 Supabase Storage 圖片備份。
+- [ ] **（中）** 升級 Vite 處理安全公告。
 - [x] `ecom-scraper/` 已遷至 `~/Desktop/Projects/ecom-scraper`，scrape-store skill 路徑、CC／Codex 捷徑與 CC 記憶檔已更新，虛擬環境已重建（2026-11-18）。`jessica-portfolio.html`、`scrape-store-skill.zip` 移至 `~/Desktop/Projects/_archive/`。
