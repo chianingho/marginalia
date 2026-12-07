@@ -3,6 +3,8 @@
 **目前由誰作業**：無（開工時改為 Codex／CC 與日期，收工改回「無」）
 **工具交接**：Codex 已暫停訂閱（2026-11-18 起），目前由 CC 負責。
 
+> 以下到「驗證與後續」為 2026-11-18 的歷史盤點；最新狀態見「2026-12-07 階段二」與「待辦」。
+
 | 工作樹 | 文件整理前狀態 | 獨有提交 |
 |---|---|---|
 | `/Users/chianiny/Desktop/Projects/pages-release` | `release/pages-sync` 乾淨，與遠端一致 | `924521d` 更名 Pages、更新 README、修補跨裝置圖片、加入隔離 QA 測試 |
@@ -55,8 +57,8 @@
 ## 待辦
 
 - [x] ~~`release/pages-sync` 與 `pages/main` 整合~~（2026-12-07 完成）
-- [x] 預覽版雙裝置驗收（2026-12-07）：改名通過；圖片同步通過；**螢光筆顏色兩台不同步**（已知限制，下一輪處理）。
-- [x] `main` 已 fast-forward 到 `release/pages-sync`（2026-12-07），待 Jessica push 上線。
+- [x] 預覽版雙裝置驗收（2026-12-07，Jessica 用手機＋電腦，預覽分支 `release/pages-sync`）：改名通過；圖片同步通過；**螢光筆顏色兩台不同步**（下一輪處理）。清單第 7 項（散文分類）、第 8 項（主畫面名稱）未回報。
+- [x] `main` 已 fast-forward 到 `release/pages-sync`（2026-12-07）。遠端尚未更新：`origin/main` 停在 `bd7f4ab`，`origin/release/pages-sync` 停在 `be96d04`；待 Jessica push `main`（正式上線），`release/pages-sync` 可一併 push。
 - [ ] 下一輪（預覽分支驗收）：螢光筆只留黃色、新增筆觸粗細並同步到雲端、處理舊筆畫顏色。
 - [x] MP4 已還原到 `~/Desktop/pages-media/`，並在 `release/pages-sync` commit 刪除（`b99fe23`，2026-12-07）。
 - [ ] `backup/main-wip` 可刪除（release 已合併進 main，內容都已包含）；等 Jessica 確認。
