@@ -25,10 +25,37 @@
 
 [測試及限制](pages-image-sync-fix-qa.md)
 
-## 待辦（記錄於 2026-11-18，尚未執行）
+## 2026-12-07 階段二（CC）
 
-- [ ] `release/pages-sync` 與 `pages/main` 尚未整合（含 `e6c060f`），整合需另行授權。
-- [ ] **（中）** 線上版落後 `924521d`、`e6c060f`，需整合分支後部署。
-- [ ] **（中）** 確認 Supabase Storage 圖片備份。
-- [ ] **（中）** 升級 Vite 處理安全公告。
-- [x] `ecom-scraper/` 已遷至 `~/Desktop/Projects/ecom-scraper`，scrape-store skill 路徑、CC／Codex 捷徑與 CC 記憶檔已更新，虛擬環境已重建（2026-11-18）。`jessica-portfolio.html`、`scrape-store-skill.zip` 移至 `~/Desktop/Projects/_archive/`。
+- `pages/main` 未提交的 16 個已追蹤修改已備份到分支 `backup/main-wip`（`2b28d8e`），工作區未動。未備份：MP4 刪除紀錄（`ScreenRecording_07-21-2026 20-21-29_1.MP4`，待 Jessica 決定）、未追蹤草稿、`tests/`、`.cache/`，全部保留在原處。
+- `release/pages-sync` 已合併 `main`（含 `e6c060f`），無衝突；合併後 `src/`、`index.html`、`public/` 與 `backup/main-wip` 完全一致。
+- `.gitignore` 新增 `.cache/`。
+- `pages-release/node_modules` 原為指向舊路徑的失效捷徑，已改為 `npm ci` 重新安裝；`.env` 為指向 `../pages/.env` 的本機捷徑（已 gitignore）。
+- 本機 `npm run build` 通過；`vite preview` 加 Playwright（390×844）確認開場、登入頁、訪客書架都顯示 Pages，標題 `Pages · 閱讀筆記`，沒有 pageerror。
+- 下一步：Jessica 用 GitHub Desktop push `release/pages-sync` → 在 Vercel 預覽網址依下方清單做雙裝置驗收 → 通過後合併到 `main` 正式部署；沒通過就改成只上改名部分。
+
+### 雙裝置驗收清單（預覽網址）
+
+事前：Vercel 的 Preview 環境要有 `VITE_SUPABASE_URL`、`VITE_SUPABASE_ANON_KEY`；Supabase Auth → URL Configuration → Redirect URLs 要加入預覽網域，否則 Google 登入後會被導回正式站。
+
+1. 電腦和手機都打開預覽網址：開場動畫、登入頁、首頁大標、分頁標題都顯示 Pages。
+2. 兩台都用同一個 Google 帳號登入，書架內容相同。
+3. 電腦：新增一則附截圖的筆記，用兩種顏色畫標註後儲存。
+4. 手機：重新整理，在筆記列表、詳情和放大圖都看到同一張圖和標註。
+5. 手機：重新整理第二次，圖還在（讀本機快取）。
+6. 手機：只修改筆記文字後儲存；電腦重新整理後，文字已更新，圖和標註都還在。
+7. 新增書籍時選「散文」分類，書架篩選看得到。
+8. 手機：加到主畫面，圖示下方的名稱是 Pages。
+
+已知限制（不算失敗）：舊筆記的標註在另一台裝置一律顯示成黃色；已經有快取的裝置，在另一台換圖後可能仍顯示舊圖。
+
+## 待辦
+
+- [x] ~~`release/pages-sync` 與 `pages/main` 整合~~（2026-12-07 完成）
+- [ ] **（高）** push `release/pages-sync`，在預覽網址做雙裝置驗收，通過後合併到 `main` 部署。
+- [ ] `pages` 工作區的 MP4 刪除紀錄待 Jessica 決定；`backup/main-wip` 確認不需要後可刪除。
+- [ ] 書架插圖（BrandBanner SVG）書背上的「MARGIN」字樣是否要改，待決定。
+- [ ] **（中）** 確認 Supabase Storage 圖片備份（2026-12-07 決定這次先不做）。
+- [ ] **（中）** 升級 Vite 處理安全公告（`npm audit`：1 中、1 高；2026-12-07 決定這次先不做）。
+- [ ] 跨裝置同步缺口（階段三）：圖片快取沒有版本、舊筆畫沒有色票、本機資料轉雲端的遷移未實作、沒有即時更新。
+- [x] `ecom-scraper/` 已遷移（2026-11-18）。
