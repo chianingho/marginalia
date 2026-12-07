@@ -30,9 +30,7 @@ export default function NoteImageLightbox({ note, onClose, onAnnotated }) {
   async function handleAnnotateDone(blob, strokes) {
     const compressed = await compressImage(blob)
     const displayKey = noteDisplayImageKey(note.id)
-    await saveNoteImage(displayKey, compressed)
-    // 記下這張合成圖對應的筆畫版本；雲端 strokes 之後有變（例如別台裝置改過）就會自動重畫。
-    await saveDisplaySignature(note.id, strokesSignature(strokes))
+    // 先存雲端 strokes，成功後才寫本機合成快取與版本；雲端失敗時本機不會留下未同步的結果。
     const updatedNote = await updateNote(note.id, {
       content: note.content,
       imageKey: getOriginalImageKey(note),
@@ -40,6 +38,9 @@ export default function NoteImageLightbox({ note, onClose, onAnnotated }) {
       imageDisplay: displayKey,
       strokes,
     })
+    await saveNoteImage(displayKey, compressed)
+    // 記下這張合成圖對應的筆畫版本；雲端 strokes 之後有變（例如別台裝置改過）就會自動重畫。
+    await saveDisplaySignature(note.id, strokesSignature(strokes))
     const newUrl = URL.createObjectURL(compressed)
     onAnnotated?.(newUrl, updatedNote)
     onClose()

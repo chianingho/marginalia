@@ -42,7 +42,7 @@ node tests/image-sync.mjs
 # PW_EXE="<Chromium 執行檔路徑>" node tests/image-sync.mjs
 ```
 
-2026-12-07 起測試另含螢光筆粗細同步、舊格式相容與合成快取版本重畫，共 14 項。
+2026-12-07 起測試另含螢光筆粗細同步、舊格式相容與合成快取版本重畫、重畫競態、清空筆畫、雲端存檔失敗，共 17 項。
 
 不要使用正式網址作為測試的 Supabase URL。測試 fixture 僅供 Vite 開發伺服器，未加入 production build 入口。
 

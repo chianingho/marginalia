@@ -133,6 +133,8 @@ async function renderStrokes(original, strokes) {
 }
 
 const pendingRenders = new Map()
+// 每則筆記最近一次要求的版本。較舊的重畫晚完成時不可覆寫較新的快取。
+const latestSignatures = new Map()
 
 export async function getNoteDisplayBlob(note) {
   if (!note?.id || !getOriginalImageKey(note)) return null
@@ -149,6 +151,7 @@ export async function getNoteDisplayBlob(note) {
     // 快取版本對得上才直接用；沒有版本（改版前的快取，可能是彩色）一律重畫。
     if (display && await getDisplaySignature(note.id) === signature) return display
 
+    latestSignatures.set(note.id, signature)
     const requestKey = `${note.id}:${signature}`
     if (!pendingRenders.has(requestKey)) {
       pendingRenders.set(requestKey, (async () => {
@@ -156,13 +159,16 @@ export async function getNoteDisplayBlob(note) {
         if (!original) return display || null
         if (!strokes.length) {
           // 沒有筆畫：直接顯示原圖，清掉過期的合成快取。只動顯示快取，不動原圖。
-          if (display) {
+          if (display && latestSignatures.get(note.id) === signature) {
             await deleteNoteImage(displayKey)
             await saveDisplaySignature(note.id, null)
           }
           return original
         }
         const rendered = await compressImage(await renderStrokes(original, strokes))
+        // 只有仍是最新版本、且帳號沒有在重畫期間切換時才寫入快取；否則只回傳這次的結果。
+        if (latestSignatures.get(note.id) !== signature) return rendered
+        if (note.image_path && (await getSupabaseSession())?.user.id !== note.user_id) return rendered
         try {
           await saveNoteImage(displayKey, rendered)
           await saveDisplaySignature(note.id, signature)

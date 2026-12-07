@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 const base=process.env.PAGES_TEST_URL || 'http://127.0.0.1:5186';
 // PW_EXE：可指定本機已安裝的 Chromium（Playwright 對應版本未下載時使用）。
 const browser=await chromium.launch({headless:true,executablePath:process.env.PW_EXE||undefined});
+let failPatch=false;
 const rows=new Map(),storage=new Map(),requests=[],errors=[],passed=[];storage.set('test-user/invalid.jpg',Buffer.from('invalid-image'));
 const id='test-note',key=`note-img-${id}`,path=`test-user/${id}.jpg`;
 const strokes=[[{x:.2,y:.5},{x:.8,y:.5}]];
@@ -29,6 +30,7 @@ async function createDevice(){
    const row={...req.postDataJSON(),created_at:'2026-10-12T00:00:00Z',updated_at:'2026-10-12T00:00:00Z'};rows.set(row.id,row);return route.fulfill({json:row});
   }
   if(req.method()==='PATCH'){
+   if(failPatch)return route.fulfill({status:500,json:{message:'forced failure'}});
    const row={...rows.get(noteId),...req.postDataJSON(),updated_at:new Date().toISOString()};rows.set(noteId,row);return route.fulfill({json:row});
   }
   const list=noteId?[rows.get(noteId)].filter(Boolean):[...rows.values()];
@@ -121,6 +123,30 @@ try {
  const saved=rows.get(id).strokes;assert.equal(saved.length,2);
  assert.deepEqual(saved[0],{points:line,width:.045});assert.equal(saved[1].width,.075);assert.ok(saved[1].points.length>=2&&!('color' in saved[1]));
  passed.push('annotator offers 3 widths, no colors; Done saves {points,width} and upgrades legacy strokes to medium');
+ const sigOf=strokes=>B.page.evaluate(s=>testApi.annotation.strokesSignature(s),strokes);
+ const storedSig=()=>B.page.evaluate(()=>testApi.images.getDisplaySignature('test-note'));
+ const thinRow={...rows.get(id),strokes:[{points:line,width:.025}],image_original:key};
+ // 較舊的版本重畫較慢（測試讓第一次解碼延遲 600ms），較新的版本先完成；舊的晚完成時不可覆寫新快取。
+ await B.page.evaluate(([a,b])=>{
+  const original=window.createImageBitmap;let delayed=false;
+  window.createImageBitmap=(...args)=>{if(delayed)return original(...args);delayed=true;return new Promise(r=>setTimeout(r,600)).then(()=>original(...args))};
+  const slow=testApi.annotation.getNoteDisplayBlob(a);
+  return new Promise(r=>setTimeout(r,0)).then(()=>Promise.all([slow,testApi.annotation.getNoteDisplayBlob(b)])).finally(()=>{window.createImageBitmap=original});
+ },[legacyRow,thinRow]);
+ assert.equal(await storedSig(),await sigOf(thinRow.strokes));passed.push('concurrent renders: the latest requested strokes version wins the cache');
+ const emptyRow={...rows.get(id),strokes:[],image_original:key};
+ const plain=await pixelAt(B.page,`testApi.annotation.getNoteDisplayBlob(${JSON.stringify(emptyRow)})`,50);
+ assert.ok(plain[2]>235,`plain ${plain}`);assert.equal(await storedSig(),undefined);
+ assert.equal(await B.page.evaluate(()=>testApi.images.getNoteImage('note-img-display-test-note')),undefined);
+ assert.ok(await B.page.evaluate(()=>testApi.images.getNoteImage('note-img-test-note')));passed.push('cleared strokes show the original and drop only the stale display cache');
+ const savedBefore=JSON.stringify(rows.get(id).strokes);failPatch=true;const errorCount=errors.length;
+ await B.page.evaluate(row=>testApi.mountAnnotator(row),{...rows.get(id),image_original:key});
+ await B.page.locator('.annotator-canvas').waitFor();await B.page.waitForFunction(()=>document.querySelector('.annotator-canvas')?.width>0);
+ const box2=await B.page.locator('.annotator-canvas').boundingBox();await B.page.mouse.move(box2.x+20,box2.y+20);await B.page.mouse.down();await B.page.mouse.move(box2.x+120,box2.y+20,{steps:5});await B.page.mouse.up();
+ await B.page.locator('.annotator-done').click();await new Promise(r=>setTimeout(r,1500));failPatch=false;
+ assert.equal(JSON.stringify(rows.get(id).strokes),savedBefore);assert.equal(await storedSig(),undefined);
+ assert.equal(await B.page.evaluate(()=>testApi.images.getNoteImage('note-img-display-test-note')),undefined);
+ errors.splice(errorCount);passed.push('failed cloud save leaves no local display cache or version behind');
  assert.deepEqual(errors,[]);console.log(JSON.stringify({passed,errors,limitation:'Mock cloud, independent browser contexts; not physical cross-device verification'},null,2));
  await A.context.close();await B.context.close();
 } finally {await browser.close()}
