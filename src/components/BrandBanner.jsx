@@ -26,18 +26,17 @@ export default function BrandBanner({ actions }) {
         <circle cx="180" cy="26" r="3" fill="#D8502C" />
         <circle cx="300" cy="30" r="2.6" fill="#2C4EA8" />
 
-        {/* spine 1: plum, MARGIN */}
+        {/* spine 1: plum, PAGES（2026-12-07 由 MARGIN 改為新名稱） */}
         <path
           d="M30 64c6-3 12-2 18-3 5-1 9 1 10 2 1.5 18 .5 36 1.5 54 .8 17-.5 35 .5 52-6 2.5-13 1.5-19 2.5-4 .7-8-.5-10-1-1.5-18-.5-36-1.5-54-.8-17 .5-35 0-52.5z"
           fill="#A84E8C"
         />
         <g fontFamily="Gloria Hallelujah" fontSize="12" fill="#F6F1E6">
-          <text x="38" y="88" transform="rotate(-4 38 88)">M</text>
-          <text x="39" y="104" transform="rotate(3 39 104)">A</text>
-          <text x="38" y="120" transform="rotate(-3 38 120)">R</text>
-          <text x="39.5" y="136" transform="rotate(4 39.5 136)">G</text>
-          <text x="41" y="152" transform="rotate(-2 41 152)">I</text>
-          <text x="38" y="167" transform="rotate(3 38 167)">N</text>
+          <text x="39" y="88" transform="rotate(-4 39 88)">P</text>
+          <text x="38.5" y="108" transform="rotate(3 38.5 108)">A</text>
+          <text x="38.5" y="128" transform="rotate(-3 38.5 128)">G</text>
+          <text x="39.5" y="148" transform="rotate(4 39.5 148)">E</text>
+          <text x="39" y="167" transform="rotate(-2 39 167)">S</text>
         </g>
 
         {/* spine 2: mustard, dots */}

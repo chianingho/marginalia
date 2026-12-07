@@ -56,8 +56,9 @@
 
 - [x] ~~`release/pages-sync` 與 `pages/main` 整合~~（2026-12-07 完成）
 - [ ] **（高）** push `release/pages-sync`，在預覽網址做雙裝置驗收，通過後合併到 `main` 部署。
-- [ ] `pages` 工作區的 MP4 刪除紀錄待 Jessica 決定；`backup/main-wip` 確認不需要後可刪除。
-- [ ] 書架插圖（BrandBanner SVG）書背上的「MARGIN」字樣是否要改，待決定。
+- [x] MP4 已還原到 `~/Desktop/pages-media/`，並在 `release/pages-sync` commit 刪除（`b99fe23`，2026-12-07）。
+- [ ] `backup/main-wip` 在 release 合併進 main 後可刪除。
+- [x] 書架插圖書背由「MARGIN」改為「PAGES」（2026-12-07）。
 - [ ] **（中）** 確認 Supabase Storage 圖片備份（2026-12-07 決定這次先不做）。
 - [ ] **（中）** 升級 Vite 處理安全公告（`npm audit`：1 中、1 高；2026-12-07 決定這次先不做）。
 - [ ] 舊資料若存中文分類值（「小說」「散文」），切換英文不會翻譯，編輯時也會被當成自訂分類（`e6c060f` 原本就有的問題，沒做遷移）。驗收第 7 步確認是否有影響。
