@@ -1687,7 +1687,7 @@ button.annotator-cancel:hover {
   flex: 1;
 }
 
-/* F-8：下排工具列，置中；色票 4 顆 + 色票右側 Undo/Clear。 */
+/* 下排工具列，置中：三段粗細（2026-12-07 取代 F-8 的 4 顆色票）+ 右側 Undo/Clear。 */
 .annotator-toolbar {
   flex-shrink: 0;
   display: flex;
@@ -1697,31 +1697,52 @@ button.annotator-cancel:hover {
   padding: var(--space-4) var(--space-10) var(--space-14);
 }
 
-.annotator-swatches {
+.annotator-widths {
   display: flex;
   align-items: center;
-  gap: var(--space-12);
+  gap: var(--space-6);
+  padding: var(--space-4);
+  background: rgba(var(--paper-rgb), 0.14);
+  border-radius: var(--radius-pill);
 }
 
-.annotator-swatch {
+.annotator-width {
   flex-shrink: 0;
-  width: 28px;
-  height: 28px;
+  width: var(--size-circle-btn);
+  height: var(--size-circle-btn);
   padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
   border: none;
   border-radius: var(--radius-full);
   box-shadow: none;
-  transform: scale(1);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition: background 0.15s ease;
 }
 
-button.annotator-swatch:hover {
+button.annotator-width:hover {
   box-shadow: none;
 }
 
-.annotator-swatch.selected {
-  box-shadow: 0 0 0 2px var(--color-bg);
-  transform: scale(1.1);
+/* hover 只給有滑鼠的裝置；手機點擊後 :hover 會黏著，會被誤認成「也被選中」。 */
+@media (hover: hover) {
+  button.annotator-width:not(.selected):hover {
+    background: rgba(var(--paper-rgb), 0.1);
+  }
+}
+
+.annotator-width.selected,
+button.annotator-width.selected:hover {
+  background: rgba(var(--paper-rgb), 0.3);
+  box-shadow: inset 0 0 0 1.5px rgba(var(--paper-rgb), 0.75);
+}
+
+/* 圓點大小 = 筆觸粗細的示意，顏色固定螢光黃 */
+.annotator-width-dot {
+  display: block;
+  border-radius: var(--radius-full);
+  background: #F2FF00;
 }
 
 .annotator-clear,

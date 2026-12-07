@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { updateNote } from '../api/notes.js'
-import { compressImage, noteDisplayImageKey, saveNoteImage } from '../lib/imageStore.js'
-import { getNoteStrokes, getOriginalImageKey, getNoteOriginalBlob } from '../lib/noteAnnotation.js'
+import { compressImage, noteDisplayImageKey, saveDisplaySignature, saveNoteImage } from '../lib/imageStore.js'
+import { getNoteStrokes, getOriginalImageKey, getNoteOriginalBlob, strokesSignature } from '../lib/noteAnnotation.js'
 import ImageAnnotator from './ImageAnnotator.jsx'
 
 // N-2：舊的「整頁黑底 + 照片 + 中央白色 Edit annotation 膠囊」一般 lightbox
@@ -31,6 +31,8 @@ export default function NoteImageLightbox({ note, onClose, onAnnotated }) {
     const compressed = await compressImage(blob)
     const displayKey = noteDisplayImageKey(note.id)
     await saveNoteImage(displayKey, compressed)
+    // 記下這張合成圖對應的筆畫版本；雲端 strokes 之後有變（例如別台裝置改過）就會自動重畫。
+    await saveDisplaySignature(note.id, strokesSignature(strokes))
     const updatedNote = await updateNote(note.id, {
       content: note.content,
       imageKey: getOriginalImageKey(note),

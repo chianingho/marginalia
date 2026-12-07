@@ -80,7 +80,9 @@ export const strings = {
     book: { notesCount: '{n} notes', edit: 'Edit', addNote: 'New note' },
     noteDetail: { editAnnotation: 'Edit annotation', edit: 'Edit' },
     annotator: {
-      cancel: 'Cancel', done: 'Done', penColor: 'Highlighter {color}', undo: 'Undo', clear: 'Clear',
+      cancel: 'Cancel', done: 'Done', undo: 'Undo', clear: 'Clear',
+      widthGroup: 'Highlighter width',
+      width: { thin: 'Thin', medium: 'Medium', thick: 'Thick' },
     },
     tour: {
       step1: { title: 'Add books by title', body: "We'll fetch the cover and details for you." },
@@ -165,7 +167,9 @@ export const strings = {
     book: { notesCount: '{n} 則筆記', edit: '編輯', addNote: '新增筆記' },
     noteDetail: { editAnnotation: '編輯標註', edit: '編輯' },
     annotator: {
-      cancel: '取消', done: '完成', penColor: '螢光筆顏色 {color}', undo: '復原', clear: '清除',
+      cancel: '取消', done: '完成', undo: '復原', clear: '清除',
+      widthGroup: '螢光筆粗細',
+      width: { thin: '細', medium: '中', thick: '粗' },
     },
     tour: {
       step1: { title: '輸入書名就能新增', body: '封面和資料將自動帶入。' },

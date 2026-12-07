@@ -1,10 +1,12 @@
 import { useRef, useState, useEffect } from 'react'
 import { useScrollLock } from '../lib/scrollLock.js'
 import { useLocale } from '../i18n/i18n'
-import { drawNoteStroke as drawStroke } from '../lib/noteAnnotation.js'
+import {
+  drawNoteStroke as drawStroke, normalizeStrokes, STROKE_WIDTHS, DEFAULT_STROKE_WIDTH,
+} from '../lib/noteAnnotation.js'
 
 // 截圖標注：純 canvas + pointer events，不引入任何繪圖套件。
-// 唯一工具＝螢光筆，常駐啟用，沒有其他工具可切換；F-8 起筆色可從 4 顆色票切換。
+// 唯一工具＝黃色螢光筆，常駐啟用；2026-12-07 起刪除色票，改成細／中／粗三段粗細。
 // 非破壞性：進入時吃 initialStrokes（正規化 0-1 座標）重繪成起始狀態，Undo 是
 // 逐筆退的「快照 stack」——每畫完一筆或按 Clear 都 push 一份完整 strokes 陣列快照，
 // Undo 就是 pop 掉最上面那份，回到上一份快照（Clear 也能被 Undo 還原，因為 Clear
@@ -12,19 +14,12 @@ import { drawNoteStroke as drawStroke } from '../lib/noteAnnotation.js'
 // 同時把目前的 strokes（正規化座標）一起回傳——呼叫端負責重新壓縮、存成顯示快取，
 // 並把 strokes 寫回 note 記錄，原圖（imageUrl 對應的來源）完全不動。
 
-const SWATCH_COLORS = ['#F2FF00', '#FF9EC4', '#7FD8FF', '#8CFF9E']
-const DEFAULT_COLOR = SWATCH_COLORS[0]
-
-// F-8（批次二未上）：色彩只在本次編輯 session 的記憶體中跟著每一筆走，用來讓
-// 多色繪製/合成當下正確顯示；Done 匯出的 strokes 仍是舊格式（純座標陣列，無
-// color 欄位），不擅自生出新的持久化 schema——欄位真正定案、寫回 note 記錄要
-// 等批次二。所以「重新打開標注畫面」時，之前畫的筆畫一律吃不到色票資訊，
-// 依規格 fallback 回黃色（見 normalizeInitialStrokes）。
-function normalizeInitialStrokes(initialStrokes) {
-  return initialStrokes.map((stroke) =>
-    Array.isArray(stroke) ? { color: DEFAULT_COLOR, points: stroke } : stroke,
-  )
-}
+// 三段粗細；width 是原圖寬度的比例，跟著每一筆存進 strokes 同步到雲端。
+const WIDTH_OPTIONS = [
+  { key: 'thin', width: STROKE_WIDTHS.thin, dot: 8 },
+  { key: 'medium', width: STROKE_WIDTHS.medium, dot: 14 },
+  { key: 'thick', width: STROKE_WIDTHS.thick, dot: 20 },
+]
 
 // 進入時把 initialStrokes 逐筆疊成快照 stack：[[], [s1], [s1,s2], ...]，
 // 這樣 Undo 才能把「先前儲存過的歷史筆畫」也一筆一筆退掉，不是只能整批退。
@@ -59,10 +54,10 @@ export default function ImageAnnotator({ imageUrl, initialStrokes = [], onDone, 
   const { t } = useLocale()
   const canvasRef = useRef(null)
   const baseImageRef = useRef(null)
-  const historyRef = useRef(buildInitialHistory(normalizeInitialStrokes(initialStrokes))) // 快照 stack；最上面一份 = 目前狀態
+  const historyRef = useRef(buildInitialHistory(normalizeStrokes(initialStrokes))) // 快照 stack；最上面一份 = 目前狀態
   const draftRef = useRef(null) // 正在畫的那一筆，像素座標
   const [strokeCount, setStrokeCount] = useState(historyRef.current[historyRef.current.length - 1].length)
-  const [selectedColor, setSelectedColor] = useState(DEFAULT_COLOR)
+  const [selectedWidth, setSelectedWidth] = useState(DEFAULT_STROKE_WIDTH)
 
   function currentStrokes() {
     return historyRef.current[historyRef.current.length - 1]
@@ -100,9 +95,9 @@ export default function ImageAnnotator({ imageUrl, initialStrokes = [], onDone, 
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
     for (const stroke of currentStrokes()) {
       const pixelPoints = stroke.points.map((p) => ({ x: p.x * canvas.width, y: p.y * canvas.height }))
-      drawStroke(ctx, pixelPoints, canvas.width, stroke.color)
+      drawStroke(ctx, pixelPoints, canvas.width, stroke.width)
     }
-    if (draftRef.current) drawStroke(ctx, draftRef.current.points, canvas.width, draftRef.current.color)
+    if (draftRef.current) drawStroke(ctx, draftRef.current.points, canvas.width, draftRef.current.width)
   }
 
   function getCanvasPoint(e) {
@@ -119,7 +114,7 @@ export default function ImageAnnotator({ imageUrl, initialStrokes = [], onDone, 
   function handlePointerDown(e) {
     e.preventDefault()
     if (!baseImageRef.current) return
-    draftRef.current = { color: selectedColor, points: [getCanvasPoint(e)] }
+    draftRef.current = { width: selectedWidth, points: [getCanvasPoint(e)] }
     canvasRef.current.setPointerCapture(e.pointerId)
   }
 
@@ -134,7 +129,7 @@ export default function ImageAnnotator({ imageUrl, initialStrokes = [], onDone, 
     if (!draftRef.current) return
     const canvas = canvasRef.current
     const normalizedStroke = {
-      color: draftRef.current.color,
+      width: draftRef.current.width,
       points: draftRef.current.points.map((p) => ({ x: p.x / canvas.width, y: p.y / canvas.height })),
     }
     draftRef.current = null
@@ -163,7 +158,7 @@ export default function ImageAnnotator({ imageUrl, initialStrokes = [], onDone, 
   }
 
   function handleDone() {
-    const strokes = currentStrokes().map((stroke) => stroke.points)
+    const strokes = currentStrokes().map((stroke) => ({ points: stroke.points, width: stroke.width }))
     canvasRef.current.toBlob((blob) => {
       if (blob) onDone(blob, strokes)
     }, 'image/png')
@@ -185,17 +180,18 @@ export default function ImageAnnotator({ imageUrl, initialStrokes = [], onDone, 
       </div>
 
       <div className="annotator-toolbar">
-        <div className="annotator-swatches">
-          {SWATCH_COLORS.map((color) => (
+        <div className="annotator-widths" role="group" aria-label={t('annotator.widthGroup')}>
+          {WIDTH_OPTIONS.map((option) => (
             <button
-              key={color}
+              key={option.key}
               type="button"
-              className={`annotator-swatch ${selectedColor === color ? 'selected' : ''}`}
-              style={{ background: color }}
-              onClick={() => setSelectedColor(color)}
-              aria-label={t('annotator.penColor', { color })}
-              aria-pressed={selectedColor === color}
-            />
+              className={`annotator-width ${selectedWidth === option.width ? 'selected' : ''}`}
+              onClick={() => setSelectedWidth(option.width)}
+              aria-label={t(`annotator.width.${option.key}`)}
+              aria-pressed={selectedWidth === option.width}
+            >
+              <span className="annotator-width-dot" style={{ width: option.dot, height: option.dot }} />
+            </button>
           ))}
         </div>
         <button

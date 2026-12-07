@@ -4,7 +4,8 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 const base=process.env.PAGES_TEST_URL || 'http://127.0.0.1:5186';
-const browser=await chromium.launch({headless:true});
+// PW_EXE：可指定本機已安裝的 Chromium（Playwright 對應版本未下載時使用）。
+const browser=await chromium.launch({headless:true,executablePath:process.env.PW_EXE||undefined});
 const rows=new Map(),storage=new Map(),requests=[],errors=[],passed=[];storage.set('test-user/invalid.jpg',Buffer.from('invalid-image'));
 const id='test-note',key=`note-img-${id}`,path=`test-user/${id}.jpg`;
 const strokes=[[{x:.2,y:.5},{x:.8,y:.5}]];
@@ -86,6 +87,40 @@ try {
   await testApi.images.saveNoteImage('legacy-image',blob);await testApi.images.saveNoteImage('note-img-display-legacy',blob);
   if(!(await testApi.annotation.getNoteDisplayBlob({id:'legacy',image_key:'legacy-image'})))throw Error('legacy failed');
  });passed.push('restore is insert-only; legacy image_key and local display cache remain compatible');
+ // 2026-12-07：單色螢光筆、三段粗細同步、合成快取依筆畫版本重畫。
+ const pixelAt=(page,expression,y)=>page.evaluate(async([expression,y])=>{
+  const blob=await eval(expression);if(!blob)return null;
+  const bitmap=await createImageBitmap(blob),canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;
+  const ctx=canvas.getContext('2d');ctx.drawImage(bitmap,0,0);bitmap.close();return [...ctx.getImageData(100,y,1,1).data];
+ },[expression,y]);
+ const line=[{x:.1,y:.5},{x:.9,y:.5}];
+ const thickRow={...rows.get(id),strokes:[{points:line,width:.075}],image_original:key};
+ const legacyRow={...rows.get(id),strokes:[line],image_original:key};
+ const thickEdge=await pixelAt(B.page,`testApi.annotation.getNoteDisplayBlob(${JSON.stringify(thickRow)})`,56);
+ const legacyEdge=await pixelAt(B.page,`testApi.annotation.getNoteDisplayBlob(${JSON.stringify(legacyRow)})`,56);
+ assert.ok(thickEdge[2]<120,`thick edge ${thickEdge}`);assert.ok(legacyEdge[2]>200,`legacy edge ${legacyEdge}`);
+ passed.push('stroke width syncs from cloud; legacy coordinate arrays render as medium');
+ await B.page.evaluate(async()=>{
+  const canvas=document.createElement('canvas');canvas.width=200;canvas.height=100;const ctx=canvas.getContext('2d');ctx.fillStyle='#FF9EC4';ctx.fillRect(0,0,200,100);
+  await testApi.images.saveNoteImage('note-img-display-test-note',await new Promise(r=>canvas.toBlob(r,'image/png')));
+  await testApi.images.saveDisplaySignature('test-note',null);
+ });
+ const recolored=await pixelAt(B.page,`testApi.annotation.getNoteDisplayBlob(${JSON.stringify(legacyRow)})`,50);
+ const background=await pixelAt(B.page,`testApi.images.getNoteImage('note-img-display-test-note')`,10);
+ assert.ok(recolored[0]>220&&recolored[1]>240&&recolored[2]<40,`recolored ${recolored}`);assert.ok(background.every((v,i)=>i===3||v>235),`background ${background}`);
+ assert.equal(await B.page.evaluate(s=>testApi.images.getDisplaySignature('test-note').then(sig=>sig===testApi.annotation.strokesSignature(s)),legacyRow.strokes),true);
+ passed.push('unversioned (old colored) display cache is re-rendered yellow from original + strokes');
+ await B.page.evaluate(row=>{window.note=row;testApi.mountAnnotator(row)},legacyRow);
+ const canvas=B.page.locator('.annotator-canvas');await canvas.waitFor();await B.page.waitForFunction(()=>document.querySelector('.annotator-canvas')?.width>0);
+ assert.equal(await B.page.locator('.annotator-width').count(),3);assert.equal(await B.page.locator('.annotator-swatch').count(),0);
+ await B.page.locator('.annotator-width').nth(2).click();
+ const box=await canvas.boundingBox();await B.page.mouse.move(box.x+box.width*.2,box.y+box.height*.3);await B.page.mouse.down();
+ await B.page.mouse.move(box.x+box.width*.5,box.y+box.height*.3,{steps:5});await B.page.mouse.move(box.x+box.width*.8,box.y+box.height*.3,{steps:5});await B.page.mouse.up();
+ await B.page.locator('.annotator-done').click();
+ for(let i=0;i<50&&rows.get(id).strokes.length<2;i++)await new Promise(r=>setTimeout(r,100));
+ const saved=rows.get(id).strokes;assert.equal(saved.length,2);
+ assert.deepEqual(saved[0],{points:line,width:.045});assert.equal(saved[1].width,.075);assert.ok(saved[1].points.length>=2&&!('color' in saved[1]));
+ passed.push('annotator offers 3 widths, no colors; Done saves {points,width} and upgrades legacy strokes to medium');
  assert.deepEqual(errors,[]);console.log(JSON.stringify({passed,errors,limitation:'Mock cloud, independent browser contexts; not physical cross-device verification'},null,2));
  await A.context.close();await B.context.close();
 } finally {await browser.close()}

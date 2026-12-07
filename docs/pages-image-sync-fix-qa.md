@@ -38,7 +38,11 @@
 ```sh
 VITE_SUPABASE_URL=http://127.0.0.1:5186 VITE_SUPABASE_ANON_KEY=public-test-key npm run dev -- --host 127.0.0.1 --port 5186 --strictPort
 node tests/image-sync.mjs
+# Playwright 對應的 Chromium 沒下載時，可指定本機已安裝的瀏覽器：
+# PW_EXE="<Chromium 執行檔路徑>" node tests/image-sync.mjs
 ```
+
+2026-12-07 起測試另含螢光筆粗細同步、舊格式相容與合成快取版本重畫，共 14 項。
 
 不要使用正式網址作為測試的 Supabase URL。測試 fixture 僅供 Vite 開發伺服器，未加入 production build 入口。
 

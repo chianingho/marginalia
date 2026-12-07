@@ -12,7 +12,7 @@
 // 同一個工廠，不重寫一份邏輯。
 
 import { deriveStatusDates } from './bookStatus.js'
-import { deleteNoteImage, noteDisplayImageKey } from './imageStore.js'
+import { deleteNoteImage, noteDisplayImageKey, saveDisplaySignature } from './imageStore.js'
 import { getOriginalImageKey } from './noteAnnotation.js'
 
 const SAMPLE_BOOKS = [
@@ -74,6 +74,7 @@ async function deleteNoteImages(note) {
   const displayKey = noteDisplayImageKey(note.id)
   if (originalKey) await deleteNoteImage(originalKey)
   await deleteNoteImage(displayKey) // 沒有的話 idb-keyval 刪不存在的 key 本來就是安全的 no-op
+  await saveDisplaySignature(note.id, null)
 }
 
 // booksKey/notesKey/seededFlagKey 決定這個 store 實例讀寫哪一組 localStorage key；
@@ -235,6 +236,7 @@ export function createLocalStore({ booksKey, notesKey, seededFlagKey, seedSample
 
     if (resetAnnotation) {
       await deleteNoteImage(noteDisplayImageKey(noteId))
+      await saveDisplaySignature(noteId, null)
       updated.image_display = null
       updated.strokes = []
     }

@@ -17,6 +17,21 @@ export function noteDisplayImageKey(noteId) {
   return `note-img-display-${noteId}`
 }
 
+// 合成快取對應的筆畫版本（見 noteAnnotation.js 的 strokesSignature）。
+// 版本對不上就表示快取過期，要用原圖和目前的 strokes 重畫。
+export function noteDisplaySignatureKey(noteId) {
+  return `note-img-display-sig-${noteId}`
+}
+
+export async function getDisplaySignature(noteId) {
+  return get(noteDisplaySignatureKey(noteId))
+}
+
+export async function saveDisplaySignature(noteId, signature) {
+  if (signature) await set(noteDisplaySignatureKey(noteId), signature)
+  else await del(noteDisplaySignatureKey(noteId))
+}
+
 export async function saveNoteImage(key, blob) {
   await set(key, blob)
 }
