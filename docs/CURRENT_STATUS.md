@@ -55,12 +55,15 @@
 ## 待辦
 
 - [x] ~~`release/pages-sync` 與 `pages/main` 整合~~（2026-12-07 完成）
-- [ ] **（高）** push `release/pages-sync`，在預覽網址做雙裝置驗收，通過後合併到 `main` 部署。
+- [x] 預覽版雙裝置驗收（2026-12-07）：改名通過；圖片同步通過；**螢光筆顏色兩台不同步**（已知限制，下一輪處理）。
+- [x] `main` 已 fast-forward 到 `release/pages-sync`（2026-12-07），待 Jessica push 上線。
+- [ ] 下一輪（預覽分支驗收）：螢光筆只留黃色、新增筆觸粗細並同步到雲端、處理舊筆畫顏色。
 - [x] MP4 已還原到 `~/Desktop/pages-media/`，並在 `release/pages-sync` commit 刪除（`b99fe23`，2026-12-07）。
-- [ ] `backup/main-wip` 在 release 合併進 main 後可刪除。
+- [ ] `backup/main-wip` 可刪除（release 已合併進 main，內容都已包含）；等 Jessica 確認。
 - [x] 書架插圖書背由「MARGIN」改為「PAGES」（2026-12-07）。
 - [ ] **（中）** 確認 Supabase Storage 圖片備份（2026-12-07 決定這次先不做）。
 - [ ] **（中）** 升級 Vite 處理安全公告（`npm audit`：1 中、1 高；2026-12-07 決定這次先不做）。
+- [ ] Supabase Redirect URLs 目前有 `https://*-chianingho1.vercel.app` 與 `/**` 兩條（預覽驗收用），驗收完可視需要收緊。
 - [ ] 舊資料若存中文分類值（「小說」「散文」），切換英文不會翻譯，編輯時也會被當成自訂分類（`e6c060f` 原本就有的問題，沒做遷移）。驗收第 7 步確認是否有影響。
 - [ ] 跨裝置同步缺口（階段三）：圖片快取沒有版本、舊筆畫沒有色票、本機資料轉雲端的遷移未實作、沒有即時更新。
 - [x] `ecom-scraper/` 已遷移（2026-11-18）。
