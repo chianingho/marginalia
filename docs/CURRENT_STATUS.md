@@ -81,7 +81,9 @@
 - [x] ~~`release/pages-sync` 與 `pages/main` 整合~~（2026-12-07 完成）
 - [x] 預覽版雙裝置驗收（2026-12-07，Jessica 用手機＋電腦，預覽分支 `release/pages-sync`）：改名通過；圖片同步通過；**螢光筆顏色兩台不同步**（下一輪處理）。清單第 7 項（散文分類）、第 8 項（主畫面名稱）未回報。
 - [x] `main` 已 fast-forward 到 `release/pages-sync`（2026-12-07）。遠端尚未更新：`origin/main` 停在 `bd7f4ab`，`origin/release/pages-sync` 停在 `be96d04`；待 Jessica push `main`（正式上線），`release/pages-sync` 可一併 push。
-- [ ] **（高）** 螢光筆改版：push `feat/highlighter-width`，預覽網址依上方清單驗收，通過後合併到 `main`。
+- [x] 螢光筆改版：預覽驗收通過（2026-12-07，Jessica 用電腦＋手機），`main` 已 fast-forward 到 `feat/highlighter-width`（`2658b33`），待 Jessica push 上線。
+- [x] 改名＋圖片同步已上線：`origin/main` = `a100663`，正式站標題為「Pages · 閱讀筆記」（2026-12-07 確認）。第 7、8 項待 Jessica 在正式版補驗。
+- [ ] `feat/highlighter-width` 合併上線後，遠端分支可刪除。
 - [ ] 另一台裝置換整張原圖後，舊原圖快取不會更新（需記錄圖片更新時間，另案處理）。
 - [x] MP4 已還原到 `~/Desktop/pages-media/`，並在 `release/pages-sync` commit 刪除（`b99fe23`，2026-12-07）。
 - [ ] `backup/main-wip` 可刪除（release 已合併進 main，內容都已包含）；等 Jessica 確認。
