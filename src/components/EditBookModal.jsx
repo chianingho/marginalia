@@ -2,14 +2,12 @@ import { useState } from 'react'
 import { updateBook, deleteBook } from '../api/books.js'
 import { resolveShelfKey } from '../lib/shelves.js'
 import { useLocale } from '../i18n/i18n'
+import { CATEGORY_KEYS } from '../lib/categories.js'
 
 const CUSTOM_CATEGORY_VALUE = '__custom__'
 
-// 這幾個選項值刻意維持中文：它們是使用者資料層（存進 category 欄位），不是介面文案
-const CATEGORY_OPTIONS = ['小說', '散文', '心理', '設計', '商業', '歷史', '其他']
-
 function buildInitialState(book) {
-  const isPresetCategory = CATEGORY_OPTIONS.includes(book.category)
+  const isPresetCategory = CATEGORY_KEYS.includes(book.category)
   return {
     title: book.title || '',
     author: book.author || '',
@@ -127,9 +125,9 @@ export default function EditBookModal({ book, onClose, onSaved, onDeleted }) {
             {t('field.categoryOptional')}
             <select value={state.category} onChange={handleCategoryChange} style={{ fontSize: '16px' }}>
               <option value="">{t('category.none')}</option>
-              {CATEGORY_OPTIONS.map((option) => (
-                <option key={option} value={option}>
-                  {option}
+              {CATEGORY_KEYS.map((key) => (
+                <option key={key} value={key}>
+                  {t(`category.${key}`)}
                 </option>
               ))}
               <option value={CUSTOM_CATEGORY_VALUE}>{t('category.custom')}</option>
